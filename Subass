@@ -1,0 +1,113 @@
+-- Wxzql
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LP = Players.LocalPlayer
+
+-- Discord label (solo texto limpio, sin cuadro ni fondo)
+local DiscordGui = Instance.new("ScreenGui")
+DiscordGui.Name = "DiscordLabelGui"
+DiscordGui.ResetOnSpawn = false
+DiscordGui.Parent = LP:WaitForChild("PlayerGui")
+
+local DiscordLabel = Instance.new("TextLabel")
+DiscordLabel.Size = UDim2.new(0, 400, 0, 50)
+DiscordLabel.Position = UDim2.new(0.5, 0, 0.06, 0)
+DiscordLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+DiscordLabel.BackgroundTransparency = 1
+DiscordLabel.Text = "https://discord.gg/uNEbcKGeJ"
+DiscordLabel.TextColor3 = Color3.fromRGB(180, 120, 255)  -- morado elegante y visible
+DiscordLabel.TextSize = 24
+DiscordLabel.Font = Enum.Font.GothamBlack
+DiscordLabel.TextXAlignment = Enum.TextXAlignment.Center
+DiscordLabel.TextYAlignment = Enum.TextYAlignment.Center
+DiscordLabel.TextStrokeTransparency = 0.7
+DiscordLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+DiscordLabel.Parent = DiscordGui
+
+-- ════════════════════════════════════════════════════════
+-- GUI principal (sin toggle)
+-- ════════════════════════════════════════════════════════
+
+local WxzqlGUI = Instance.new("ScreenGui")
+WxzqlGUI.Name = "Wxzql"
+WxzqlGUI.ResetOnSpawn = false
+WxzqlGUI.Parent = LP:WaitForChild("PlayerGui")
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 150, 0, 100)
+MainFrame.Position = UDim2.new(1, -170, 0.5, -60)
+MainFrame.BackgroundColor3 = Color3.fromRGB(8, 8, 12)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = WxzqlGUI
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.Parent = MainFrame
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Thickness = 1.5
+UIStroke.Color = Color3.fromRGB(120, 100, 255)
+UIStroke.Transparency = 0.3
+UIStroke.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -16, 0, 30)
+Title.Position = UDim2.new(0, 8, 0, 8)
+Title.BackgroundTransparency = 1
+Title.Text = "WXZQL BOOSTER"
+Title.TextColor3 = Color3.fromRGB(210, 210, 255)
+Title.TextSize = 15
+Title.Font = Enum.Font.GothamBlack
+Title.TextXAlignment = Enum.TextXAlignment.Center
+Title.Parent = MainFrame
+
+local SpeedInput = Instance.new("TextBox")
+SpeedInput.Size = UDim2.new(1, -24, 0, 32)
+SpeedInput.Position = UDim2.new(0, 12, 0, 45)
+SpeedInput.BackgroundColor3 = Color3.fromRGB(18, 18, 25)
+SpeedInput.Text = "16"
+SpeedInput.PlaceholderText = "Velocidad..."
+SpeedInput.TextColor3 = Color3.fromRGB(220, 220, 255)
+SpeedInput.TextSize = 15
+SpeedInput.Font = Enum.Font.GothamSemibold
+SpeedInput.ClearTextOnFocus = false
+SpeedInput.Parent = MainFrame
+
+local CornerInput = Instance.new("UICorner")
+CornerInput.CornerRadius = UDim.new(0, 8)
+CornerInput.Parent = SpeedInput
+
+local StrokeInput = Instance.new("UIStroke")
+StrokeInput.Thickness = 1
+StrokeInput.Color = Color3.fromRGB(80, 80, 140)
+StrokeInput.Parent = SpeedInput
+
+-- Variables
+local currentSpeed = 16
+
+-- Actualizar al presionar Enter
+SpeedInput.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        local val = tonumber(SpeedInput.Text)
+        if val and val >= 0 then
+            currentSpeed = val
+            SpeedInput.Text = tostring(val)
+        else
+            SpeedInput.Text = tostring(currentSpeed)
+        end
+    end
+end)
+
+-- Aplicar velocidad constantemente
+RunService.RenderStepped:Connect(function()
+    local char = LP.Character
+    if not char then return end
+    
+    local hum = char:FindFirstChildWhichIsA("Humanoid")
+    if hum then
+        hum.WalkSpeed = currentSpeed
+    end
+end)
